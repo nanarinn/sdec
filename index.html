@@ -3,17 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SDEC SC12E420 - Live Test Bed Simulation</title>
+    <title>SDEC SC12E420 - Ultra Realistic Test Bed</title>
     <style>
-        body { margin: 0; overflow: hidden; background: #111; font-family: 'Segoe UI', system-ui, sans-serif; color: #e2e8f0; user-select: none; }
+        body { margin: 0; overflow: hidden; background: #0a0c10; font-family: 'Inter', system-ui, sans-serif; color: #e2e8f0; user-select: none; }
         
-        /* UI Overlay */
+        /* UI Panel */
         #ui-panel {
             position: absolute; top: 0; right: 0; width: 400px; height: 100%;
-            background: rgba(15, 20, 28, 0.9); border-left: 1px solid rgba(255,255,255,0.1);
+            background: rgba(10, 12, 16, 0.9); border-left: 1px solid rgba(255,255,255,0.1);
             padding: 30px; box-sizing: border-box; overflow-y: auto;
             backdrop-filter: blur(20px); z-index: 20;
-            transition: transform 0.3s ease;
         }
         
         .status-badge { 
@@ -54,7 +53,7 @@
 
         /* Loading */
         #loader {
-            position:fixed; inset:0; background:#111; z-index:100;
+            position:fixed; inset:0; background:#0a0c10; z-index:100;
             display:flex; flex-direction:column; align-items:center; justify-content:center;
             transition:opacity 0.8s ease;
         }
@@ -67,7 +66,7 @@
         /* Hints */
         #hints {
             position:absolute; bottom:30px; left:30px; 
-            background:rgba(15,20,28,0.7); padding:16px 24px; border-radius:16px;
+            background:rgba(10,12,16,0.7); padding:16px 24px; border-radius:16px;
             font-size:12px; color:#94a3b8; border:1px solid rgba(255,255,255,0.08); 
             backdrop-filter:blur(12px); pointer-events:none; display:flex; gap:20px;
         }
@@ -88,7 +87,7 @@
     </style>
 </head>
 <body>
-    <div id="loader"><div class="spin"></div><p style="margin-top:20px;color:#64748b;font-size:13px;letter-spacing:1px;">INITIALIZING TEST BED...</p></div>
+    <div id="loader"><div class="spin"></div><p style="margin-top:20px;color:#64748b;font-size:13px;letter-spacing:1px;">ASSEMBLING ULTRA DETAIL MODEL...</p></div>
     <div id="sel-indicator">🔍 SELECTED: <span id="sel-name">NONE</span></div>
 
     <div id="ui-panel">
@@ -141,27 +140,27 @@
         let isRotating = true;
         const interactableObjects = [];
         const originalPositions = new Map();
-        const rotatingParts = []; // Store parts that need to spin
+        const rotatingParts = []; 
         
         // Spec Database
         const componentData = {
             'engine_block': { title: 'SDEC SC12E420 Core Block', specs: [['Type','Turbocharged Intercooler'],['Cylinders','6 Inline'],['Bore x Stroke','128mm x 153mm'],['Weight','1350 kg'],['Rotation','Anticlockwise (Flywheel)']] },
-            'exhaust_stack': { title: 'Exhaust Stack & Insulation', specs: [['Material','Stainless Steel 316'],['Insulation','Thermal Blanket (White/Green)'],['Max Temp','≤ 580°C'],['Flow Rate','2039 kg/h']] },
-            'control_panel': { title: 'Engine Control Panel', specs: [['Display','Digital LCD Monitor'],['Alarms','Low Oil, High Temp, Overspeed'],['Location','Left Side Stand'],['Language','Chinese/English']] },
+            'filters': { title: 'Oil & Fuel Filtration System', specs: [['Oil Filter','Spin-on Type (Black Canister)'],['Fuel Filter','Water Separator Included'],['Location','Left Side of Block'],['Maintenance','Replace every 500 hrs']] },
+            'wiring_harness': { title: 'Electrical Wiring Harness', specs: [['Type','Heavy Duty Marine Grade'],['Protection','Corrugated Conduit'],['Connections','Injectors, Sensors, Starter'],['Routing','Along Cylinder Head Side']] },
+            'safety_tags': { title: 'Safety Warning Tags', specs: [['Yellow Tag','Caution: Hot Surface'],['Red Tag','Do Not Touch'],['Chain Mount','Stainless Steel Link'],['Standard','ISO 7010 Safety Signs']] },
             'seawater_pump': { title: 'Seawater Cooling Pump', specs: [['Ratio','2.31'],['Flow Rate','≥ 34 m³/h'],['Lift Head','20m'],['Self Suction','2m (≤45s)']] },
-            'batteries': { title: 'Starting Battery Bank', specs: [['Voltage','24V DC'],['Configuration','2x Series Connection'],['Capacity','High Cranking Amps'],['Location','Front Yellow Platform']] },
-            'piping_system': { title: 'Fluid Piping Network', specs: [['Blue Pipes','Seawater Cooling Circuit'],['Brown Pipes','Fuel Supply & Return'],['Valves','Manual Red Handle Gate Valves'],['Gauges','Pressure Monitoring Points']] }
+            'starter_motor': { title: 'Electric Starter Motor', specs: [['Power','10 kW'],['Voltage','24V DC'],['Rotation','Clockwise (Drive End)'],['Solenoid','Integrated Top Mount']] }
         };
 
         // ==========================================
         // SCENE SETUP
         // ==========================================
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x111111);
-        scene.fog = new THREE.FogExp2(0x111111, 0.0002);
+        scene.background = new THREE.Color(0x0a0c10);
+        scene.fog = new THREE.FogExp2(0x0a0c10, 0.0002);
 
         const camera = new THREE.PerspectiveCamera(40, window.innerWidth/window.innerHeight, 1, 10000);
-        camera.position.set(3500, 2500, 3500);
+        camera.position.set(3000, 2000, 3000);
 
         const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:false });
         renderer.setSize(window.innerWidth, window.innerHeight);
@@ -169,7 +168,7 @@
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.1;
+        renderer.toneMappingExposure = 1.2;
         document.body.appendChild(renderer.domElement);
 
         const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -191,9 +190,10 @@
 
         // Materials
         const M = {
-            blk: new THREE.MeshStandardMaterial({color:0x1a1a1a, roughness:0.4, metalness:0.3}),
-            stl: new THREE.MeshStandardMaterial({color:0x8a939b, roughness:0.3, metalness:0.8}),
-            ss: new THREE.MeshStandardMaterial({color:0xd1d5db, roughness:0.2, metalness:0.9}),
+            blk: new THREE.MeshStandardMaterial({color:0x111111, roughness:0.5, metalness:0.2}), // Matte Black Engine
+            blkDark: new THREE.MeshStandardMaterial({color:0x0a0a0a, roughness:0.7, metalness:0.1}),
+            stl: new THREE.MeshStandardMaterial({color:0x7a8288, roughness:0.4, metalness:0.7}), // Cast Steel
+            ss: new THREE.MeshStandardMaterial({color:0xd1d5db, roughness:0.2, metalness:0.9}), // Stainless
             chr: new THREE.MeshStandardMaterial({color:0xf3f4f6, roughness:0.05, metalness:1.0}),
             blu: new THREE.MeshStandardMaterial({color:0x2563eb, roughness:0.4, metalness:0.2}),
             brn: new THREE.MeshStandardMaterial({color:0x78350f, roughness:0.5, metalness:0.1}),
@@ -202,7 +202,11 @@
             grn: new THREE.MeshStandardMaterial({color:0x166534, roughness:0.8, metalness:0.0}),
             ins: new THREE.MeshStandardMaterial({color:0xe2e8f0, roughness:0.9, metalness:0.0}),
             gls: new THREE.MeshStandardMaterial({color:0x94a3b8, roughness:0.1, metalness:0.1, transparent:true, opacity:0.6}),
-            smoke: new THREE.MeshBasicMaterial({color:0xaaaaaa, transparent:true, opacity:0.4})
+            smoke: new THREE.MeshBasicMaterial({color:0xaaaaaa, transparent:true, opacity:0.4}),
+            wire: new THREE.MeshStandardMaterial({color:0x1a1a1a, roughness:0.6, metalness:0.1}), // Black rubber wire
+            tagY: new THREE.MeshBasicMaterial({color:0xfacc15}), // Yellow tag
+            tagW: new THREE.MeshBasicMaterial({color:0xffffff}), // White tag
+            chain: new THREE.MeshStandardMaterial({color:0x555555, roughness:0.5, metalness:0.8})
         };
 
         // Helpers
@@ -233,15 +237,39 @@
         platform.receiveShadow = true; assembly.add(platform);
         
         // Frame
-        [0,0,975].forEach(z=>assembly.add(box(3000,100,50,M.blk,0,0,z)));
-        [1475,-1475].forEach(x=>assembly.add(box(50,100,2000,M.blk,x,0,0)));
+        [0,0,975].forEach(z=>assembly.add(box(3000,100,50,M.blkDark,0,0,z)));
+        [1475,-1475].forEach(x=>assembly.add(box(50,100,2000,M.blkDark,x,0,0)));
 
-        // 2. ENGINE BLOCK
+        // 2. ENGINE BLOCK (Matte Black with Ribbing)
         const engGroup = new THREE.Group();
-        engGroup.add(box(1600, 900, 750, M.blk, 0, 550, 0));
-        engGroup.add(box(1620, 250, 770, M.stl, 0, 1125, 0));
-        engGroup.add(box(1500, 200, 700, M.blk, 0, 100, 0));
-        for(let i=-650;i<=650;i+=260) engGroup.add(box(200, 50, 300, M.stl, i, 1275, 0));
+        
+        // Main Block with vertical ribs simulation
+        const blockBase = box(1600, 900, 750, M.blk, 0, 550, 0);
+        engGroup.add(blockBase);
+        
+        // Add ribs to block side
+        for(let i=-750; i<=750; i+=100) {
+            engGroup.add(box(1620, 880, 10, M.blkDark, 0, 550, i));
+        }
+
+        // Cylinder Head (Detailed)
+        const headBase = box(1620, 250, 770, M.blkDark, 0, 1125, 0);
+        engGroup.add(headBase);
+        
+        // Injector Lines (Thin black tubes on top)
+        for(let i=-650;i<=650;i+=260) {
+            engGroup.add(cyl(8,8,100,8,M.wire,0,0,0,i,1280,0));
+            engGroup.add(cyl(12,12,20,8,M.stl,0,0,0,i,1250,0)); // Nut
+        }
+
+        // Oil Pan (Ribbed bottom)
+        const pan = box(1500, 200, 700, M.blk, 0, 100, 0);
+        engGroup.add(pan);
+        for(let i=-700; i<=700; i+=80) {
+            engGroup.add(box(10, 180, 680, M.blkDark, i, 100, 0));
+        }
+
+        // Flywheel Housing
         engGroup.add(cyl(500, 500, 300, 32, M.stl, Math.PI/2, 0, 0, -800, 550, 0));
         
         // Front Pulley (Rotating Part)
@@ -252,7 +280,71 @@
         engGroup.position.set(0, 50, 0);
         addPart(engGroup, 'engine_block', new THREE.Vector3(0, 400, 0));
 
-        // 3. EXHAUST STACK
+        // 3. FILTERS (Oil & Fuel - Black Canisters)
+        const filterGroup = new THREE.Group();
+        // Oil Filter
+        const oilFilter = cyl(60, 60, 250, 24, M.blk, 0, 0, 0, -400, 600, 380);
+        filterGroup.add(oilFilter);
+        filterGroup.add(cyl(65, 65, 20, 24, M.stl, 0, 0, 0, -400, 730, 380)); // Top cap
+        filterGroup.add(cyl(65, 65, 20, 24, M.stl, 0, 0, 0, -400, 470, 380)); // Bottom cap
+        
+        // Fuel Filter (Smaller)
+        const fuelFilter = cyl(45, 45, 200, 24, M.blk, 0, 0, 0, -250, 600, 380);
+        filterGroup.add(fuelFilter);
+        filterGroup.add(cyl(50, 50, 15, 24, M.stl, 0, 0, 0, -250, 705, 380));
+        
+        // Connecting pipes between filters
+        filterGroup.add(tube([new THREE.Vector3(-400, 600, 380), new THREE.Vector3(-325, 600, 380)], 10, M.wire));
+        
+        addPart(filterGroup, 'filters', new THREE.Vector3(0, 0, 400));
+
+        // 4. WIRING HARNESS (Complex Black Wires)
+        const wireGroup = new THREE.Group();
+        // Main trunk along head
+        const trunkPath = [new THREE.Vector3(-700, 1150, 390), new THREE.Vector3(-400, 1180, 390), new THREE.Vector3(-100, 1150, 390), new THREE.Vector3(200, 1180, 390), new THREE.Vector3(500, 1150, 390)];
+        wireGroup.add(tube(trunkPath, 25, M.wire));
+        
+        // Individual injector wires dropping down
+        for(let i=-650; i<=650; i+=260) {
+            const dropPath = [new THREE.Vector3(i, 1160, 390), new THREE.Vector3(i+20, 1000, 420), new THREE.Vector3(i+40, 800, 400)];
+            wireGroup.add(tube(dropPath, 8, M.wire));
+        }
+        
+        // Sensor wires going to starter
+        const sensorPath = [new THREE.Vector3(-400, 1160, 390), new THREE.Vector3(-400, 800, 390), new THREE.Vector3(-350, 400, 380)];
+        wireGroup.add(tube(sensorPath, 12, M.wire));
+        
+        addPart(wireGroup, 'wiring_harness', new THREE.Vector3(0, 300, 400));
+
+        // 5. SAFETY TAGS (Yellow & White with Chains)
+        const tagGroup = new THREE.Group();
+        
+        // Caution Tag (White with Red/Yellow)
+        const cautionTag = box(180, 120, 5, M.tagW, 300, 900, 400);
+        tagGroup.add(cautionTag);
+        // Tag details (simulated with small boxes)
+        tagGroup.add(box(170, 40, 6, M.tagY, 300, 930, 400)); // Yellow top
+        tagGroup.add(box(170, 60, 6, new THREE.MeshBasicMaterial({color:0xef4444}), 300, 870, 400)); // Red bottom
+        
+        // Chain for caution tag
+        tagGroup.add(tube([new THREE.Vector3(250, 1000, 380), new THREE.Vector3(280, 950, 395), new THREE.Vector3(300, 900, 400)], 3, M.chain));
+        tagGroup.add(tube([new THREE.Vector3(350, 1000, 380), new THREE.Vector3(320, 950, 395), new THREE.Vector3(300, 900, 400)], 3, M.chain));
+
+        // Warning Tag (Yellow Triangle)
+        const warnTag = box(160, 140, 5, M.tagY, -600, 700, 400);
+        tagGroup.add(warnTag);
+        // Triangle symbol simulation
+        const tri = new THREE.Mesh(new THREE.ConeGeometry(30, 50, 3), new THREE.MeshBasicMaterial({color:0x000000}));
+        tri.rotation.z = Math.PI;
+        tri.position.set(-600, 700, 403);
+        tagGroup.add(tri);
+        
+        // Chain for warning tag
+        tagGroup.add(tube([new THREE.Vector3(-650, 800, 380), new THREE.Vector3(-630, 750, 395), new THREE.Vector3(-600, 700, 400)], 3, M.chain));
+        
+        addPart(tagGroup, 'safety_tags', new THREE.Vector3(0, 200, 400));
+
+        // 6. EXHAUST STACK
         const exGroup = new THREE.Group();
         exGroup.add(cyl(180, 180, 2500, 32, M.ss, 0, 0, 0, 0, 1250, 0));
         exGroup.add(cyl(190, 190, 800, 32, M.ins, 0, 0, 0, 0, 600, 0));
@@ -272,32 +364,42 @@
             smokeParticles.push(p);
         }
 
-        // 4. CONTROL PANEL
+        // 7. CONTROL PANEL
         const cpGroup = new THREE.Group();
-        cpGroup.add(box(20, 1200, 20, M.blk, -1000, 600, -500));
-        cpGroup.add(box(20, 1200, 20, M.blk, -1000, 600, 500));
-        cpGroup.add(box(20, 1200, 20, M.blk, -1400, 600, -500));
-        cpGroup.add(box(20, 1200, 20, M.blk, -1400, 600, 500));
-        cpGroup.add(box(400, 20, 20, M.blk, -1200, 200, 0));
-        cpGroup.add(box(400, 20, 20, M.blk, -1200, 1000, 0));
+        cpGroup.add(box(20, 1200, 20, M.blkDark, -1000, 600, -500));
+        cpGroup.add(box(20, 1200, 20, M.blkDark, -1000, 600, 500));
+        cpGroup.add(box(20, 1200, 20, M.blkDark, -1400, 600, -500));
+        cpGroup.add(box(20, 1200, 20, M.blkDark, -1400, 600, 500));
+        cpGroup.add(box(400, 20, 20, M.blkDark, -1200, 200, 0));
+        cpGroup.add(box(400, 20, 20, M.blkDark, -1200, 1000, 0));
         cpGroup.add(box(600, 400, 150, M.stl, -1200, 1200, 0));
         cpGroup.add(box(500, 300, 10, M.gls, -1200, 1200, 76));
         // Buttons
         for(let i=0;i<4;i++) cpGroup.add(cyl(15,15,10,8,M.red,Math.PI/2,0,0,-1200,1050,-150+(i*100)));
         addPart(cpGroup, 'control_panel', new THREE.Vector3(-600, 0, 0));
 
-        // 5. SEAWATER PUMP (Rotating Part)
+        // 8. SEAWATER PUMP (Rotating Part)
         const swGroup = new THREE.Group();
         const pumpBody = cyl(150, 150, 300, 24, M.stl, Math.PI/2, 0, 0, 0, 0, 0);
         swGroup.add(pumpBody);
         rotatingParts.push({mesh: pumpBody, speed: 0});
         
         swGroup.add(cyl(200, 200, 100, 24, M.stl, Math.PI/2, 0, 0, 150, 0, 0));
-        swGroup.add(box(100, 200, 100, M.blk, -100, -100, 0));
+        swGroup.add(box(100, 200, 100, M.blkDark, -100, -100, 0));
         swGroup.position.set(-800, 200, 800);
         addPart(swGroup, 'seawater_pump', new THREE.Vector3(-400, 0, 400));
 
-        // 6. BATTERIES
+        // 9. STARTER MOTOR (Detailed)
+        const stGroup = new THREE.Group();
+        stGroup.add(cyl(75, 75, 280, 16, M.stl, 0, 0, Math.PI/3, 0, 0, 0));
+        // Solenoid
+        stGroup.add(cyl(35, 35, 120, 12, M.blk, 0, 0, Math.PI/3, 0, 100, 40));
+        // Mounting flange
+        stGroup.add(cyl(90, 90, 20, 16, M.stl, 0, 0, Math.PI/3, 0, -140, 0));
+        stGroup.position.set(-350, 280, 380);
+        addPart(stGroup, 'starter_motor', new THREE.Vector3(0, -300, 400));
+
+        // 10. BATTERIES
         const batGroup = new THREE.Group();
         batGroup.add(box(400, 250, 200, M.blk, 0, 125, 0));
         batGroup.add(box(400, 250, 200, M.blk, 450, 125, 0));
@@ -306,12 +408,23 @@
         batGroup.position.set(800, 50, 600);
         addPart(batGroup, 'batteries', new THREE.Vector3(400, 0, 400));
 
-        // 7. PIPING SYSTEM
+        // 11. PIPING SYSTEM (Blue/Brown + Red Valves + Gauge)
         const pipeGroup = new THREE.Group();
         pipeGroup.add(tube([new THREE.Vector3(-800, 200, 800), new THREE.Vector3(-800, 100, 800), new THREE.Vector3(1000, 100, 800)], 40, M.blu));
         pipeGroup.add(tube([new THREE.Vector3(1000, 100, 800), new THREE.Vector3(1000, 100, -800)], 40, M.blu));
         pipeGroup.add(tube([new THREE.Vector3(-200, 100, 0), new THREE.Vector3(-200, 50, 0), new THREE.Vector3(800, 50, 0)], 25, M.brn));
-        pipeGroup.add(cyl(30, 30, 60, 8, M.red, 0, 0, 0, 0, 130, 800));
+        
+        // Red Valve
+        const valve = cyl(30, 30, 60, 8, M.red, 0, 0, 0, 0, 130, 800);
+        pipeGroup.add(valve);
+        // Valve Handle
+        pipeGroup.add(box(80, 10, 10, M.red, 0, 160, 800));
+        
+        // Pressure Gauge
+        const gauge = cyl(40, 40, 20, 16, M.stl, Math.PI/2, 0, 0, 600, 150, 800);
+        pipeGroup.add(gauge);
+        pipeGroup.add(cyl(35, 35, 5, 16, M.tagW, Math.PI/2, 0, 0, 600, 160, 800)); // Face
+        
         addPart(pipeGroup, 'piping_system', new THREE.Vector3(0, 300, 0));
 
         const grid = new THREE.GridHelper(10000, 100, 0x333333, 0x222222);
@@ -402,10 +515,7 @@
                 status.style.color = '#ef4444';
                 status.style.borderColor = '#ef4444';
                 status.style.background = 'rgba(239, 68, 68, 0.15)';
-                status.querySelector('::before')?.style.setProperty('background', '#ef4444');
-                
-                // Set rotation speeds
-                rotatingParts.forEach(p => p.speed = 0.3); // Fast spin
+                rotatingParts.forEach(p => p.speed = 0.3);
             } else {
                 btn.innerText = '⚡ START ENGINE';
                 btn.classList.remove('danger');
@@ -413,7 +523,6 @@
                 status.style.color = '#10b981';
                 status.style.borderColor = 'rgba(16, 185, 129, 0.3)';
                 status.style.background = 'rgba(16, 185, 129, 0.15)';
-                
                 rotatingParts.forEach(p => p.speed = 0);
             }
         }
@@ -450,7 +559,7 @@
 
         function resetView() {
             controls.reset();
-            camera.position.set(3500, 2500, 3500);
+            camera.position.set(3000, 2000, 3000);
             controls.target.set(0, 800, 0);
             deselectComponent();
             if(isExploded) toggleExplode();
@@ -471,10 +580,9 @@
             requestAnimationFrame(animate);
             time += 0.016;
             
-            // Auto Orbit
             if(isRotating && !isExploded) assembly.rotation.y += 0.0015;
             
-            // Engine Vibration (Rumble)
+            // Engine Vibration
             if(isEngineRunning) {
                 assembly.position.x = Math.sin(time * 50) * 2;
                 assembly.position.z = Math.cos(time * 50) * 2;
@@ -483,30 +591,28 @@
                 assembly.position.z = 0;
             }
 
-            // Rotating Parts Animation
+            // Rotating Parts
             rotatingParts.forEach(p => {
                 if(p.mesh.rotation) p.mesh.rotation.x += p.speed;
             });
 
-            // Smoke Particle Animation
+            // Smoke Animation
             if(isEngineRunning) {
                 smokeParticles.forEach((p, i) => {
                     p.userData.life += 0.02;
                     if(p.userData.life > 1) {
                         p.userData.life = 0;
-                        p.position.set(0, 2700, 400); // Reset to exhaust tip
+                        p.position.set(0, 2700, 400);
                         p.visible = true;
                         p.scale.setScalar(0.5);
                         p.material.opacity = 0.6;
                     }
-                    
                     if(p.visible) {
                         p.position.y += 5 + Math.random() * 3;
                         p.position.z += 2 + Math.random() * 2;
                         p.position.x += (Math.random() - 0.5) * 2;
                         p.scale.multiplyScalar(1.02);
                         p.material.opacity -= 0.005;
-                        
                         if(p.material.opacity <= 0) p.visible = false;
                     }
                 });
