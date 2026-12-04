@@ -3,135 +3,131 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SDEC SC12E420.21CA1 - Premium 3D Visualization</title>
+    <title>SDEC SC12E420.21CA1 - Ultra Detailed 3D</title>
     <style>
-        body { margin: 0; overflow: hidden; background: radial-gradient(circle at center, #1a1f2e 0%, #0d1117 100%); font-family: 'Segoe UI', system-ui, sans-serif; color: #c9d1d9; }
+        body { margin: 0; overflow: hidden; background: #0b0f19; font-family: 'Inter', system-ui, sans-serif; color: #e2e8f0; }
         
-        /* Premium UI Overlay */
-        #ui-container {
-            position: absolute; top: 0; right: 0; width: 360px; height: 100%;
-            background: rgba(13, 17, 23, 0.85); border-left: 1px solid rgba(48, 54, 61, 0.5);
-            padding: 30px; box-sizing: border-box; overflow-y: auto;
-            backdrop-filter: blur(20px); z-index: 10;
-            scrollbar-width: thin; scrollbar-color: #30363d transparent;
+        /* Premium Glass UI */
+        #ui-panel {
+            position: absolute; top: 0; right: 0; width: 400px; height: 100%;
+            background: rgba(11, 15, 25, 0.75); border-left: 1px solid rgba(255,255,255,0.08);
+            padding: 32px; box-sizing: border-box; overflow-y: auto;
+            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); z-index: 20;
         }
         
-        .badge { 
-            display: inline-flex; align-items: center; gap: 6px;
-            background: rgba(35, 134, 54, 0.15); color: #3fb950; 
-            padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; 
-            letter-spacing: 0.5px; border: 1px solid rgba(35, 134, 54, 0.3); margin-bottom: 16px;
+        .status-badge { 
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(16, 185, 129, 0.1); color: #10b981; 
+            padding: 6px 14px; border-radius: 100px; font-size: 11px; font-weight: 700; 
+            letter-spacing: 0.5px; border: 1px solid rgba(16, 185, 129, 0.2); margin-bottom: 20px;
         }
-        .badge::before { content: ''; width: 6px; height: 6px; background: #3fb950; border-radius: 50%; box-shadow: 0 0 8px #3fb950; }
+        .status-badge::before { content:''; width:6px; height:6px; background:#10b981; border-radius:50%; box-shadow:0 0 10px #10b981; }
         
-        h1 { margin: 0 0 6px 0; font-size: 24px; color: #ffffff; font-weight: 600; letter-spacing: -0.5px; }
-        .subtitle { font-size: 13px; color: #8b949e; margin-bottom: 30px; line-height: 1.6; border-bottom: 1px solid #21262d; padding-bottom: 20px; }
+        h1 { margin:0 0 8px 0; font-size:26px; font-weight:700; color:#fff; letter-spacing:-0.5px; }
+        .sub { font-size:13px; color:#94a3b8; margin-bottom:32px; line-height:1.6; border-bottom:1px solid rgba(255,255,255,0.06); padding-bottom:24px; }
         
-        .spec-group { margin-bottom: 24px; }
-        .spec-title { font-size: 10px; text-transform: uppercase; color: #8b949e; font-weight: 700; margin-bottom: 12px; letter-spacing: 1.5px; }
+        .grp { margin-bottom:28px; }
+        .lbl { font-size:10px; text-transform:uppercase; color:#64748b; font-weight:700; margin-bottom:12px; letter-spacing:1.5px; }
         
-        .spec-row { 
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 10px 0; border-bottom: 1px solid rgba(33, 38, 45, 0.8); font-size: 13px;
-            transition: background 0.2s;
+        .row { 
+            display:flex; justify-content:space-between; align-items:center;
+            padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:13px;
         }
-        .spec-row:hover { background: rgba(255,255,255,0.02); padding-left: 8px; padding-right: 8px; border-radius: 4px; }
-        .spec-label { color: #8b949e; }
-        .spec-value { color: #f0f6fc; font-weight: 500; font-family: 'SF Mono', Monaco, Consolas, monospace; font-size: 12px; }
+        .k { color:#94a3b8; }
+        .v { color:#f8fafc; font-weight:500; font-family:'JetBrains Mono', monospace; font-size:12px; }
         
-        /* Loading Screen */
+        /* Loading */
         #loader {
-            position: fixed; inset: 0; background: #0d1117; z-index: 100;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            transition: opacity 0.8s ease;
+            position:fixed; inset:0; background:#0b0f19; z-index:100;
+            display:flex; flex-direction:column; align-items:center; justify-content:center;
+            transition:opacity 0.8s ease;
         }
-        .spinner {
-            width: 48px; height: 48px; border: 3px solid #21262d; 
-            border-top-color: #3fb950; border-radius: 50%; animation: spin 0.8s linear infinite;
+        .spin {
+            width:48px; height:48px; border:3px solid rgba(255,255,255,0.05); 
+            border-top-color:#10b981; border-radius:50%; animation:sp 0.8s linear infinite;
         }
-        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes sp { to{transform:rotate(360deg)} }
         
-        /* Controls Hint */
-        #controls-hint {
-            position: absolute; bottom: 30px; left: 30px; 
-            background: rgba(13,17,23,0.6); padding: 14px 20px; border-radius: 12px;
-            font-size: 12px; color: #8b949e; border: 1px solid rgba(48, 54, 61, 0.5); 
-            backdrop-filter: blur(10px); pointer-events: none; display: flex; gap: 16px;
+        /* Hints */
+        #hints {
+            position:absolute; bottom:32px; left:32px; 
+            background:rgba(11,15,25,0.6); padding:16px 24px; border-radius:16px;
+            font-size:12px; color:#94a3b8; border:1px solid rgba(255,255,255,0.06); 
+            backdrop-filter:blur(12px); pointer-events:none; display:flex; gap:20px;
         }
         kbd { 
-            background: rgba(255,255,255,0.05); padding: 4px 8px; border-radius: 6px; 
-            border: 1px solid rgba(48, 54, 61, 0.8); color: #c9d1d9; font-family: monospace; 
-            font-size: 11px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            background:rgba(255,255,255,0.05); padding:4px 10px; border-radius:8px; 
+            border:1px solid rgba(255,255,255,0.08); color:#e2e8f0; font-family:monospace; 
+            font-size:11px; box-shadow:0 2px 8px rgba(0,0,0,0.2);
         }
     </style>
 </head>
 <body>
-    <div id="loader">
-        <div class="spinner"></div>
-        <p style="margin-top: 20px; color: #8b949e; font-size: 13px; letter-spacing: 1px;">INITIALIZING ENGINE ASSEMBLY...</p>
-    </div>
+    <div id="loader"><div class="spin"></div><p style="margin-top:20px;color:#64748b;font-size:13px;letter-spacing:1px;">ASSEMBLING ENGINE COMPONENTS...</p></div>
 
-    <div id="ui-container">
-        <div class="badge">SYSTEM ONLINE</div>
+    <div id="ui-panel">
+        <div class="status-badge">SYSTEM ONLINE</div>
         <h1>SDEC SC12E420.21CA1</h1>
-        <p class="subtitle">Marine Propulsion Diesel Engine<br>Turbocharged & Intercooled • CCS / IMO Tier II Certified</p>
+        <p class="sub">Marine Propulsion Diesel Engine<br>Turbocharged & Intercooled • CCS / IMO Tier II Certified</p>
 
-        <div class="spec-group">
-            <div class="spec-title">Performance Specifications</div>
-            <div class="spec-row"><span class="spec-label">Rated Power / Speed</span><span class="spec-value">317 kW @ 2100 rpm</span></div>
-            <div class="spec-row"><span class="spec-label">Max Torque</span><span class="spec-value">2100 N.m @ 1100 rpm</span></div>
-            <div class="spec-row"><span class="spec-label">Displacement</span><span class="spec-value">11.8 Liters</span></div>
-            <div class="spec-row"><span class="spec-label">Bore × Stroke</span><span class="spec-value">128mm × 153mm</span></div>
-            <div class="spec-row"><span class="spec-label">Compression Ratio</span><span class="spec-value">17 : 1</span></div>
+        <div class="grp">
+            <div class="lbl">Performance Data</div>
+            <div class="row"><span class="k">Rated Power / Speed</span><span class="v">317 kW @ 2100 rpm</span></div>
+            <div class="row"><span class="k">Overload Power</span><span class="v">348 kW @ 2163 rpm</span></div>
+            <div class="row"><span class="k">Max Torque</span><span class="v">2100 N.m @ 1100 rpm</span></div>
+            <div class="row"><span class="k">Displacement</span><span class="v">11.8 Liters</span></div>
+            <div class="row"><span class="k">Bore × Stroke</span><span class="v">128mm × 153mm</span></div>
+            <div class="row"><span class="k">Compression Ratio</span><span class="v">17 : 1</span></div>
+            <div class="row"><span class="k">Ignition Order</span><span class="v">1-5-3-6-2-4</span></div>
         </div>
 
-        <div class="spec-group">
-            <div class="spec-title">Physical Dimensions</div>
-            <div class="spec-row"><span class="spec-label">Oversize (L×W×H)</span><span class="spec-value">1698 × 860 × 1227 mm</span></div>
-            <div class="spec-row"><span class="spec-label">Net Weight</span><span class="spec-value">1350 kg</span></div>
-            <div class="spec-row"><span class="spec-label">Oil Pan Capacity</span><span class="spec-value">36 Liters</span></div>
-            <div class="spec-row"><span class="spec-label">Rotation Direction</span><span class="spec-value">Anticlockwise (Flywheel)</span></div>
+        <div class="grp">
+            <div class="lbl">Physical Specs</div>
+            <div class="row"><span class="k">Oversize (L×W×H)</span><span class="v">1698 × 860 × 1227 mm</span></div>
+            <div class="row"><span class="k">Net Weight</span><span class="v">1350 kg</span></div>
+            <div class="row"><span class="k">Oil Pan Capacity</span><span class="v">36 Liters</span></div>
+            <div class="row"><span class="k">Rotation</span><span class="v">Anticlockwise (Flywheel)</span></div>
         </div>
 
-        <div class="spec-group">
-            <div class="spec-title">Key Components</div>
-            <div class="spec-row"><span class="spec-label">Flywheel Housing</span><span class="spec-value">SAE1# (12×M10)</span></div>
-            <div class="spec-row"><span class="spec-label">Belt Pulley</span><span class="spec-value">6-Groove C Type + Flange</span></div>
-            <div class="spec-row"><span class="spec-label">Starter Motor</span><span class="spec-value">10 kW / 24V DC</span></div>
-            <div class="spec-row"><span class="spec-label">Alternator</span><span class="spec-value">1.5 kW / 28V / 70A</span></div>
-            <div class="spec-row"><span class="spec-label">Seawater Pump</span><span class="spec-value">Ratio 2.31 / Q≥34m³/h</span></div>
+        <div class="grp">
+            <div class="lbl">Key Components</div>
+            <div class="row"><span class="k">Flywheel Housing</span><span class="v">SAE1# (12×M10)</span></div>
+            <div class="row"><span class="k">Belt Pulley</span><span class="v">6-Groove C Type + Flange</span></div>
+            <div class="row"><span class="k">Starter Motor</span><span class="v">10 kW / 24V DC</span></div>
+            <div class="row"><span class="k">Alternator</span><span class="v">1.5 kW / 28V / 70A</span></div>
+            <div class="row"><span class="k">Seawater Pump</span><span class="v">Q≥34m³/h / H=20m</span></div>
         </div>
     </div>
 
-    <div id="controls-hint">
+    <div id="hints">
         <span><kbd>LMB</kbd> Rotate</span>
         <span><kbd>RMB</kbd> Pan</span>
         <span><kbd>Scroll</kbd> Zoom</span>
         <span><kbd>R</kbd> Reset View</span>
     </div>
 
-    <!-- Three.js Direct Load (No Import Map for Vercel Stability) -->
+    <!-- Three.js r128 Direct Load -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
     <script>
         // ==========================================
-        // SCENE SETUP - STUDIO QUALITY
+        // SCENE SETUP
         // ==========================================
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x0d1117);
-        scene.fog = new THREE.FogExp2(0x0d1117, 0.00012);
+        scene.background = new THREE.Color(0x0b0f19);
+        scene.fog = new THREE.FogExp2(0x0b0f19, 0.0001);
 
-        const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 1, 10000);
-        camera.position.set(3000, 2200, 3000);
+        const camera = new THREE.PerspectiveCamera(35, window.innerWidth/window.innerHeight, 1, 10000);
+        camera.position.set(3200, 2400, 3200);
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:false });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.1;
+        renderer.toneMappingExposure = 1.2;
         document.body.appendChild(renderer.domElement);
 
         const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -142,269 +138,310 @@
         controls.target.set(0, 600, 0);
 
         // ==========================================
-        // PREMIUM LIGHTING SETUP
+        // STUDIO LIGHTING
         // ==========================================
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
-        scene.add(ambientLight);
+        scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+        
+        const key = new THREE.DirectionalLight(0xfff5e6, 1.6);
+        key.position.set(2500, 3500, 2000);
+        key.castShadow = true;
+        key.shadow.mapSize.set(4096, 4096);
+        key.shadow.camera.near = 500; key.shadow.camera.far = 8000;
+        scene.add(key);
 
-        // Key Light (Warm)
-        const keyLight = new THREE.DirectionalLight(0xfff5e6, 1.5);
-        keyLight.position.set(2500, 3500, 2000);
-        keyLight.castShadow = true;
-        keyLight.shadow.mapSize.set(4096, 4096);
-        keyLight.shadow.camera.near = 500;
-        keyLight.shadow.camera.far = 8000;
-        keyLight.shadow.bias = -0.0001;
-        scene.add(keyLight);
+        const fill = new THREE.DirectionalLight(0xcce0ff, 0.7);
+        fill.position.set(-2500, 1500, -1500);
+        scene.add(fill);
 
-        // Fill Light (Cool)
-        const fillLight = new THREE.DirectionalLight(0xcce0ff, 0.7);
-        fillLight.position.set(-2500, 1500, -1500);
-        scene.add(fillLight);
+        const rim = new THREE.SpotLight(0x4a90e2, 800000);
+        rim.position.set(-1000, 1000, -2500);
+        rim.lookAt(0, 500, 0);
+        scene.add(rim);
 
-        // Rim Light (Blue accent for edges)
-        const rimLight = new THREE.SpotLight(0x4a90e2, 800000);
-        rimLight.position.set(-1000, 1000, -2500);
-        rimLight.lookAt(0, 500, 0);
-        scene.add(rimLight);
-
-        // Bottom bounce light
-        const bounceLight = new THREE.PointLight(0xffffff, 0.3);
-        bounceLight.position.set(0, -500, 0);
-        scene.add(bounceLight);
+        scene.add(new THREE.PointLight(0xffffff, 0.3, 0, 0, -500, 0));
 
         // ==========================================
-        // MATERIALS - REALISTIC TEXTURES
+        // MATERIALS
         // ==========================================
-        const matBlock = new THREE.MeshStandardMaterial({ 
-            color: 0x2c3e50, roughness: 0.6, metalness: 0.4 
-        }); // Cast iron look
-        
-        const matHead = new THREE.MeshStandardMaterial({ 
-            color: 0x4a5d73, roughness: 0.35, metalness: 0.6 
-        }); // Machined aluminum
-        
-        const matPan = new THREE.MeshStandardMaterial({ 
-            color: 0x1a1a1a, roughness: 0.8, metalness: 0.1 
-        }); // Painted steel pan
-        
-        const matSilver = new THREE.MeshStandardMaterial({ 
-            color: 0xd1d5db, roughness: 0.2, metalness: 0.9 
-        }); // Polished aluminum
-        
-        const matChrome = new THREE.MeshStandardMaterial({ 
-            color: 0xf3f4f6, roughness: 0.05, metalness: 1.0 
-        }); // Chrome plating
-        
-        const matRed = new THREE.MeshStandardMaterial({ 
-            color: 0xb91c1c, roughness: 0.4, metalness: 0.3 
-        }); // Heat resistant red
-        
-        const matBlue = new THREE.MeshStandardMaterial({ 
-            color: 0x1d4ed8, roughness: 0.3, metalness: 0.5 
-        }); // Anodized blue
-        
-        const matBlack = new THREE.MeshStandardMaterial({ 
-            color: 0x111111, roughness: 0.9, metalness: 0.0 
-        }); // Rubber/Plastic
-        
-        const matOrange = new THREE.MeshStandardMaterial({ 
-            color: 0xea580c, roughness: 0.4, metalness: 0.4 
-        }); // Turbo housing
-        
-        // Wire materials
-        const matWireBlue = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.4, metalness: 0.3 });
-        const matWireGreen = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.4, metalness: 0.3 });
-        const matWireWhite = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.4, metalness: 0.3 });
-        const matWireBlack = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.5, metalness: 0.2 });
+        const M = {
+            block: new THREE.MeshStandardMaterial({color:0x2c3e50, roughness:0.6, metalness:0.4}),
+            head: new THREE.MeshStandardMaterial({color:0x4a5d73, roughness:0.35, metalness:0.6}),
+            pan: new THREE.MeshStandardMaterial({color:0x1a1a1a, roughness:0.8, metalness:0.1}),
+            silver: new THREE.MeshStandardMaterial({color:0xd1d5db, roughness:0.2, metalness:0.9}),
+            chrome: new THREE.MeshStandardMaterial({color:0xf3f4f6, roughness:0.05, metalness:1.0}),
+            red: new THREE.MeshStandardMaterial({color:0xb91c1c, roughness:0.4, metalness:0.3}),
+            blue: new THREE.MeshStandardMaterial({color:0x1d4ed8, roughness:0.3, metalness:0.5}),
+            black: new THREE.MeshStandardMaterial({color:0x111111, roughness:0.9, metalness:0.0}),
+            orange: new THREE.MeshStandardMaterial({color:0xea580c, roughness:0.4, metalness:0.4}),
+            wBlue: new THREE.MeshStandardMaterial({color:0x2563eb, roughness:0.4, metalness:0.3}),
+            wGreen: new THREE.MeshStandardMaterial({color:0x16a34a, roughness:0.4, metalness:0.3}),
+            wWhite: new THREE.MeshStandardMaterial({color:0xe5e7eb, roughness:0.4, metalness:0.3}),
+            wBlack: new THREE.MeshStandardMaterial({color:0x27272a, roughness:0.5, metalness:0.2})
+        };
 
         // ==========================================
-        // HELPER FUNCTIONS
+        // HELPERS
         // ==========================================
-        function createTube(points, radius, material) {
-            const curve = new THREE.CatmullRomCurve3(points);
-            const geo = new THREE.TubeGeometry(curve, 32, radius, 12, false);
-            const mesh = new THREE.Mesh(geo, material);
-            mesh.castShadow = true;
-            mesh.receiveShadow = true;
+        function tube(pts, r, m) {
+            const c = new THREE.CatmullRomCurve3(pts);
+            const g = new THREE.TubeGeometry(c, 32, r, 12, false);
+            const mesh = new THREE.Mesh(g, m);
+            mesh.castShadow = true; mesh.receiveShadow = true;
             return mesh;
         }
-
-        function createBox(w, h, d, material, x, y, z) {
-            const geo = new THREE.BoxGeometry(w, h, d);
-            const mesh = new THREE.Mesh(geo, material);
-            mesh.position.set(x, y, z);
-            mesh.castShadow = true;
-            mesh.receiveShadow = true;
+        function box(w,h,d,m,x,y,z) {
+            const g = new THREE.BoxGeometry(w,h,d);
+            const mesh = new THREE.Mesh(g, m);
+            mesh.position.set(x,y,z);
+            mesh.castShadow = true; mesh.receiveShadow = true;
             return mesh;
         }
-
-        function createCylinder(rt, rb, h, seg, material, rx, ry, rz, x, y, z) {
-            const geo = new THREE.CylinderGeometry(rt, rb, h, seg);
-            const mesh = new THREE.Mesh(geo, material);
-            if(rx) mesh.rotation.x = rx;
-            if(ry) mesh.rotation.y = ry;
-            if(rz) mesh.rotation.z = rz;
-            mesh.position.set(x, y, z);
-            mesh.castShadow = true;
-            mesh.receiveShadow = true;
+        function cyl(rt,rb,h,s,m,rx,ry,rz,x,y,z) {
+            const g = new THREE.CylinderGeometry(rt,rb,h,s);
+            const mesh = new THREE.Mesh(g, m);
+            if(rx) mesh.rotation.x=rx; if(ry) mesh.rotation.y=ry; if(rz) mesh.rotation.z=rz;
+            mesh.position.set(x,y,z);
+            mesh.castShadow = true; mesh.receiveShadow = true;
             return mesh;
+        }
+        function bolt(x,y,z,ry) {
+            const b = cyl(8,8,20,8,M.chrome,0,0,ry||0,x,y,z);
+            const h = cyl(12,12,6,8,M.silver,0,0,ry||0,x,y+(ry?0:10),z);
+            return [b,h];
         }
 
         // ==========================================
-        // ENGINE ASSEMBLY - DRAWING ACCURATE
+        // ENGINE ASSEMBLY
         // ==========================================
-        const engineGroup = new THREE.Group();
-        scene.add(engineGroup);
+        const eng = new THREE.Group();
+        scene.add(eng);
 
-        // 1. MAIN BLOCK (Based on Oversize 1698x860x1227)
-        engineGroup.add(createBox(1580, 850, 720, matBlock, 0, 525, 0));
-        engineGroup.add(createBox(1600, 220, 740, matHead, 0, 1060, 0));
+        // 1. MAIN BLOCK
+        eng.add(box(1580,850,720,M.block,0,525,0));
+        eng.add(box(1600,220,740,M.head,0,1060,0));
         
-        // Valve covers (6 cylinders)
-        for(let i = -650; i <= 650; i += 260) {
-            engineGroup.add(createBox(200, 60, 300, matSilver, i, 1200, 0));
+        // Valve Covers (6 cylinders with detail)
+        for(let i=-650;i<=650;i+=260){
+            eng.add(box(200,60,300,M.silver,i,1200,0));
+            // Injector lines on top of each cover
+            eng.add(cyl(5,5,80,6,M.chrome,Math.PI/2,0,0,i,1240,0));
+            eng.add(cyl(8,8,10,8,M.black,0,0,0,i,1250,0)); // Injector nut
         }
 
-        engineGroup.add(createBox(1480, 220, 680, matPan, 0, 110, 0));
+        // Oil Pan with ribbing detail
+        eng.add(box(1480,220,680,M.pan,0,110,0));
+        // Pan ribs
+        for(let i=-700;i<=700;i+=100){
+            eng.add(box(10,180,660,M.pan,i,110,0));
+        }
 
-        // Mounting Feet (Per drawing support surface)
-        [[-600, 30, 340], [-600, 30, -340], [600, 30, 340], [600, 30, -340]].forEach(pos => {
-            engineGroup.add(createBox(220, 60, 380, matBlock, ...pos));
+        // Mounting Feet
+        [[-600,30,340],[-600,30,-340],[600,30,340],[600,30,-340]].forEach(p=>{
+            eng.add(box(220,60,380,M.block,...p));
+            // Bolt holes in feet
+            eng.add(cyl(10,10,60,8,M.black,0,0,0,p[0],60,p[2]));
         });
 
-        // 2. FLYWHEEL HOUSING (SAE1# - Rear Left in drawing view)
-        engineGroup.add(createCylinder(510, 510, 320, 32, matSilver, Math.PI/2, 0, 0, -790, 525, 0));
-        engineGroup.add(createCylinder(480, 480, 40, 32, matChrome, Math.PI/2, 0, 0, -950, 525, 0));
-        engineGroup.add(createCylinder(440, 440, 15, 32, matSilver, Math.PI/2, 0, 0, -970, 525, 0));
-        engineGroup.add(createCylinder(60, 60, 80, 16, matChrome, Math.PI/2, 0, 0, -1010, 525, 0));
-
-        // 3. FRONT PULLEY (6-Groove C Type - Front Right)
-        engineGroup.add(createCylinder(260, 260, 100, 32, matSilver, Math.PI/2, 0, 0, 790, 180, 0));
-        engineGroup.add(createCylinder(310, 310, 15, 32, matChrome, Math.PI/2, 0, 0, 845, 180, 0));
+        // 2. FLYWHEEL HOUSING SAE1# (12xM10, depth 30mm, bore 38mm)
+        eng.add(cyl(510,510,320,32,M.silver,Math.PI/2,0,0,-790,525,0));
+        eng.add(cyl(480,480,40,32,M.chrome,Math.PI/2,0,0,-950,525,0));
         
-        // Grooves detail
-        for(let i = 0; i < 6; i++) {
-            const groove = new THREE.Mesh(new THREE.TorusGeometry(260, 8, 8, 32), matBlack);
-            groove.rotation.x = Math.PI / 2;
+        // 12 Bolts around flywheel face
+        for(let i=0;i<12;i++){
+            const a = (i/12)*Math.PI*2;
+            const bx = -970 + Math.cos(a)*440;
+            const bz = Math.sin(a)*440;
+            eng.add(cyl(8,8,30,8,M.chrome,Math.PI/2,0,a,-970,525,0));
+            eng.add(cyl(12,12,8,8,M.silver,Math.PI/2,0,a,-955,525,0));
+        }
+        
+        // Output shaft stub
+        eng.add(cyl(60,60,80,16,M.chrome,Math.PI/2,0,0,-1010,525,0));
+        // Shaft keyway
+        eng.add(box(10,10,80,M.black,-1010,525,60));
+
+        // 3. FRONT PULLEY (6-Groove C Type with Flange)
+        eng.add(cyl(260,260,100,32,M.silver,Math.PI/2,0,0,790,180,0));
+        eng.add(cyl(310,310,15,32,M.chrome,Math.PI/2,0,0,845,180,0));
+        
+        // 6 Grooves modeled individually
+        for(let i=0;i<6;i++){
+            const groove = new THREE.Mesh(
+                new THREE.TorusGeometry(260, 12, 16, 64),
+                M.black
+            );
+            groove.rotation.x = Math.PI/2;
             groove.position.set(790, 180, 0);
-            engineGroup.add(groove);
+            eng.add(groove);
         }
-        engineGroup.add(createCylinder(100, 100, 140, 16, matBlack, Math.PI/2, 0, 0, 860, 180, 0));
-
-        // 4. EXHAUST MANIFOLD (Top Side - Red per drawing)
-        engineGroup.add(createBox(1300, 160, 120, matRed, 50, 1180, 400));
-        for(let i = -550; i <= 550; i += 220) {
-            engineGroup.add(createCylinder(50, 50, 80, 12, matRed, 0, 0, Math.PI/2, i, 1180, 380));
-        }
-
-        // Exhaust outlet pipe
-        const exPipePts = [
-            new THREE.Vector3(500, 1180, 400),
-            new THREE.Vector3(650, 1350, 400),
-            new THREE.Vector3(650, 1600, 280),
-            new THREE.Vector3(550, 1700, 200)
-        ];
-        engineGroup.add(createTube(exPipePts, 85, matRed));
-
-        // Turbocharger (Orange housing per typical SDEC design)
-        engineGroup.add(createCylinder(120, 140, 180, 24, matOrange, Math.PI/2, 0, 0, 600, 1500, 250));
-
-        // 5. INTERCOOLER & AIR INTAKE (Blue - Front Top)
-        engineGroup.add(createBox(450, 320, 220, matBlue, 350, 1300, -280));
-        engineGroup.add(createBox(40, 340, 240, matSilver, 130, 1300, -280));
-        engineGroup.add(createBox(40, 340, 240, matSilver, 570, 1300, -280));
-
-        const intakePts = [
-            new THREE.Vector3(350, 1140, -280),
-            new THREE.Vector3(150, 1140, -100),
-            new THREE.Vector3(0, 1140, 0)
-        ];
-        engineGroup.add(createTube(intakePts, 65, matBlue));
-        engineGroup.add(createCylinder(180, 180, 350, 24, matBlack, Math.PI/2, 0, 0, 500, 1300, -280));
-
-        // 6. STARTER MOTOR (10kW - Bottom Left per drawing)
-        engineGroup.add(createCylinder(75, 75, 280, 16, matSilver, 0, 0, Math.PI/3, -350, 280, 380));
-        engineGroup.add(createCylinder(35, 35, 120, 12, matBlack, 0, 0, Math.PI/3, -350, 380, 420));
-
-        // 7. ALTERNATOR (1.5kW - Front Right Side)
-        engineGroup.add(createCylinder(90, 90, 200, 24, matSilver, Math.PI/2, 0, 0, 650, 400, 380));
-        engineGroup.add(createCylinder(110, 110, 30, 24, matBlack, Math.PI/2, 0, 0, 760, 400, 380));
-
-        // 8. SEAWATER PUMP (Blue - Front Left Side)
-        engineGroup.add(createCylinder(80, 80, 160, 20, matBlue, Math.PI/2, 0, 0, 700, 300, -380));
-        engineGroup.add(createCylinder(100, 100, 60, 20, matSilver, Math.PI/2, 0, 0, 780, 300, -380));
-
-        // 9. FUEL SYSTEM (Black pipes)
-        engineGroup.add(createCylinder(50, 50, 180, 16, matBlack, 0, 0, 0, -200, 700, 380));
         
-        const fuelInletPts = [new THREE.Vector3(-200, 600, 430), new THREE.Vector3(-200, 400, 450), new THREE.Vector3(-100, 200, 430)];
-        engineGroup.add(createTube(fuelInletPts, 12, matWireBlack));
-
-        const fuelReturnPts = [new THREE.Vector3(-200, 800, 430), new THREE.Vector3(-300, 900, 400), new THREE.Vector3(-400, 700, 380)];
-        engineGroup.add(createTube(fuelReturnPts, 10, matWireBlack));
-
-        // 10. WIRING HARNESS (Neat routing per drawing)
-        const mainHarnessPath = [
-            new THREE.Vector3(-700, 850, 370), new THREE.Vector3(-400, 880, 390),
-            new THREE.Vector3(-100, 850, 370), new THREE.Vector3(200, 880, 390),
-            new THREE.Vector3(500, 850, 370), new THREE.Vector3(750, 880, 390)
-        ];
-        engineGroup.add(createTube(mainHarnessPath, 18, matWireBlue));
-        
-        const greenPath = mainHarnessPath.map(p => new THREE.Vector3(p.x, p.y + 25, p.z + 8));
-        engineGroup.add(createTube(greenPath, 14, matWireGreen));
-        
-        const whitePath = mainHarnessPath.map(p => new THREE.Vector3(p.x, p.y - 20, p.z + 12));
-        engineGroup.add(createTube(whitePath, 12, matWireWhite));
-
-        // Individual sensor wires (neat drops)
-        for(let i = -600; i <= 600; i += 240) {
-            const dropPath = [new THREE.Vector3(i, 860, 380), new THREE.Vector3(i + 15, 650, 440), new THREE.Vector3(i + 30, 450, 470)];
-            const dropColor = [matWireBlue, matWireGreen, matWireWhite, matWireBlack][Math.floor(Math.random() * 4)];
-            engineGroup.add(createTube(dropPath, 7, dropColor));
+        // Vibration damper hub
+        eng.add(cyl(100,100,140,16,M.black,Math.PI/2,0,0,860,180,0));
+        // Hub bolts
+        for(let i=0;i<8;i++){
+            const a=(i/8)*Math.PI*2;
+            eng.add(cyl(6,6,20,6,M.chrome,Math.PI/2,0,a,860,180,0));
         }
 
-        // 11. HEAT EXCHANGER (Silver/Blue - Left Side per drawing)
-        engineGroup.add(createBox(300, 400, 200, matSilver, -500, 600, 400));
-        engineGroup.add(createCylinder(100, 100, 20, 24, matBlue, Math.PI/2, 0, 0, -500, 600, 510));
-        engineGroup.add(createCylinder(100, 100, 20, 24, matBlue, Math.PI/2, 0, 0, -500, 600, 290));
+        // 4. EXHAUST MANIFOLD (Ribbed structure)
+        eng.add(box(1300,160,120,M.red,50,1180,400));
+        // Individual cylinder runners
+        for(let i=-550;i<=550;i+=220){
+            eng.add(cyl(50,50,80,12,M.red,0,0,Math.PI/2,i,1180,380));
+            // Runner flange bolts
+            eng.add(cyl(6,6,15,6,M.chrome,0,0,Math.PI/2,i,1180,420));
+        }
 
-        // GROUND GRID (Subtle)
-        const gridHelper = new THREE.GridHelper(8000, 80, 0x30363d, 0x1c2128);
-        gridHelper.position.y = 0;
-        scene.add(gridHelper);
+        // Exhaust outlet pipe with insulation wrap texture simulation
+        const exPts = [
+            new THREE.Vector3(500,1180,400),
+            new THREE.Vector3(650,1350,400),
+            new THREE.Vector3(650,1600,280),
+            new THREE.Vector3(550,1700,200)
+        ];
+        eng.add(tube(exPts, 85, M.red));
+        
+        // Turbocharger housing
+        eng.add(cyl(120,140,180,24,M.orange,Math.PI/2,0,0,600,1500,250));
+        // Turbo compressor wheel housing
+        eng.add(cyl(100,100,60,24,M.silver,0,0,Math.PI/2,600,1500,340));
+
+        // 5. INTERCOOLER & AIR INTAKE
+        eng.add(box(450,320,220,M.blue,350,1300,-280));
+        eng.add(box(40,340,240,M.silver,130,1300,-280));
+        eng.add(box(40,340,240,M.silver,570,1300,-280));
+        
+        // Intercooler core fins simulation
+        for(let i=-200;i<=200;i+=20){
+            eng.add(box(450,320,2,M.blue,350,1300,-280+i));
+        }
+
+        const intPts = [
+            new THREE.Vector3(350,1140,-280),
+            new THREE.Vector3(150,1140,-100),
+            new THREE.Vector3(0,1140,0)
+        ];
+        eng.add(tube(intPts, 65, M.blue));
+        
+        // Air filter housing
+        eng.add(cyl(180,180,350,24,M.black,Math.PI/2,0,0,500,1300,-280));
+        // Filter element ridges
+        for(let i=0;i<20;i++){
+            eng.add(cyl(175,175,340,24,M.black,Math.PI/2,0,(i/20)*Math.PI*2,500,1300,-280));
+        }
+
+        // 6. STARTER MOTOR (10kW, clockwise from drive end)
+        eng.add(cyl(75,75,280,16,M.silver,0,0,Math.PI/3,-350,280,380));
+        eng.add(cyl(35,35,120,12,M.black,0,0,Math.PI/3,-350,380,420));
+        // Starter mounting bolts
+        eng.add(cyl(8,8,40,6,M.chrome,0,0,Math.PI/3,-350,200,350));
+        eng.add(cyl(8,8,40,6,M.chrome,0,0,Math.PI/3,-350,360,410));
+
+        // 7. ALTERNATOR (1.5kW, 28V, 70A)
+        eng.add(cyl(90,90,200,24,M.silver,Math.PI/2,0,0,650,400,380));
+        eng.add(cyl(110,110,30,24,M.black,Math.PI/2,0,0,760,400,380));
+        // Alternator cooling vents
+        for(let i=0;i<12;i++){
+            const a=(i/12)*Math.PI*2;
+            eng.add(box(10,20,30,M.black,650+Math.cos(a)*95,400,380+Math.sin(a)*95));
+        }
+        // Adjustment bracket
+        eng.add(box(20,80,10,M.silver,650,440,430));
+
+        // 8. SEAWATER PUMP (Ratio 2.31, Q≥34m³/h)
+        eng.add(cyl(80,80,160,20,M.blue,Math.PI/2,0,0,700,300,-380));
+        eng.add(cyl(100,100,60,20,M.silver,Math.PI/2,0,0,780,300,-380));
+        // Impeller housing bolts
+        for(let i=0;i<8;i++){
+            const a=(i/8)*Math.PI*2;
+            eng.add(cyl(6,6,15,6,M.chrome,Math.PI/2,0,a,780,300,-380));
+        }
+
+        // 9. FUEL SYSTEM
+        eng.add(cyl(50,50,180,16,M.black,0,0,0,-200,700,380));
+        // Fuel filter bowl
+        eng.add(cyl(40,40,60,16,M.chrome,0,0,0,-200,600,380));
+        
+        const fiPts = [new THREE.Vector3(-200,600,430),new THREE.Vector3(-200,400,450),new THREE.Vector3(-100,200,430)];
+        eng.add(tube(fiPts, 12, M.wBlack));
+        
+        const frPts = [new THREE.Vector3(-200,800,430),new THREE.Vector3(-300,900,400),new THREE.Vector3(-400,700,380)];
+        eng.add(tube(frPts, 10, M.wBlack));
+
+        // 10. WIRING HARNESS (Conduit style)
+        const mainPath = [
+            new THREE.Vector3(-700,850,370), new THREE.Vector3(-400,880,390),
+            new THREE.Vector3(-100,850,370), new THREE.Vector3(200,880,390),
+            new THREE.Vector3(500,850,370), new THREE.Vector3(750,880,390)
+        ];
+        eng.add(tube(mainPath, 22, M.wBlue));
+        
+        // Conduit clamps along harness
+        for(let i=0;i<mainPath.length;i++){
+            eng.add(box(30,10,40,M.black,mainPath[i].x,mainPath[i].y-25,mainPath[i].z));
+        }
+        
+        const gPath = mainPath.map(p=>new THREE.Vector3(p.x,p.y+28,p.z+10));
+        eng.add(tube(gPath, 16, M.wGreen));
+        
+        const whPath = mainPath.map(p=>new THREE.Vector3(p.x,p.y-24,p.z+14));
+        eng.add(tube(whPath, 14, M.wWhite));
+
+        // Sensor drop wires with spiral conduit texture
+        for(let i=-600;i<=600;i+=240){
+            const dp = [new THREE.Vector3(i,860,380),new THREE.Vector3(i+15,650,440),new THREE.Vector3(i+30,450,470)];
+            const dc = [M.wBlue,M.wGreen,M.wWhite,M.wBlack][Math.floor(Math.random()*4)];
+            eng.add(tube(dp, 8, dc));
+            // Spiral wrap simulation
+            for(let j=0;j<10;j++){
+                const t=j/10;
+                const px = dp[0].x + (dp[2].x-dp[0].x)*t;
+                const py = dp[0].y + (dp[2].y-dp[0].y)*t;
+                const pz = dp[0].z + (dp[2].z-dp[0].z)*t;
+                eng.add(cyl(9,9,2,6,dc,Math.random(),Math.random(),Math.random(),px,py,pz));
+            }
+        }
+
+        // 11. HEAT EXCHANGER
+        eng.add(box(300,400,200,M.silver,-500,600,400));
+        eng.add(cyl(100,100,20,24,M.blue,Math.PI/2,0,0,-500,600,510));
+        eng.add(cyl(100,100,20,24,M.blue,Math.PI/2,0,0,-500,600,290));
+        // Heat exchanger mounting brackets
+        eng.add(box(20,60,220,M.black,-500,600,510));
+        eng.add(box(20,60,220,M.black,-500,600,290));
+
+        // GROUND GRID
+        const grid = new THREE.GridHelper(8000,80,0x30363d,0x1c2128);
+        grid.position.y = 0;
+        scene.add(grid);
 
         // ==========================================
-        // ANIMATION LOOP
+        // ANIMATION
         // ==========================================
-        function animate() {
+        function animate(){
             requestAnimationFrame(animate);
             controls.update();
-            renderer.render(scene, camera);
+            renderer.render(scene,camera);
         }
         animate();
 
-        // Hide loader smoothly
-        setTimeout(() => {
-            const loader = document.getElementById('loader');
-            loader.style.opacity = '0';
-            setTimeout(() => loader.remove(), 800);
-        }, 1200);
+        setTimeout(()=>{
+            const l=document.getElementById('loader');
+            l.style.opacity='0';
+            setTimeout(()=>l.remove(),800);
+        },1500);
 
-        // Handle resize
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
+        window.addEventListener('resize',()=>{
+            camera.aspect=window.innerWidth/window.innerHeight;
             camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setSize(window.innerWidth,window.innerHeight);
         });
 
-        // Keyboard shortcut
-        window.addEventListener('keydown', (e) => {
-            if(e.key === 'r' || e.key === 'R') {
+        window.addEventListener('keydown',(e)=>{
+            if(e.key==='r'||e.key==='R'){
                 controls.reset();
-                camera.position.set(3000, 2200, 3000);
-                controls.target.set(0, 600, 0);
+                camera.position.set(3200,2400,3200);
+                controls.target.set(0,600,0);
             }
         });
     </script>
