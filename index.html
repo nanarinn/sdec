@@ -1235,8 +1235,8 @@
         // SCENE SETUP
         // ==========================================
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x050505);
-        scene.fog = new THREE.FogExp2(0x050505, 0.0002);
+        scene.background = new THREE.Color(0x101713);
+        scene.fog = new THREE.FogExp2(0x101713, 0.00012);
 
         const camera = new THREE.PerspectiveCamera(38, window.innerWidth/window.innerHeight, 1, 10000);
         camera.position.set(2500, 1500, 4200);
@@ -1247,7 +1247,9 @@
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.2;
+        renderer.toneMappingExposure = 1.02;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.physicallyCorrectLights = true;
         document.body.appendChild(renderer.domElement);
 
         const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -1258,28 +1260,30 @@
         controls.target.set(0, 720, 120);
 
         // Studio Lighting
-        scene.add(new THREE.HemisphereLight(0xeaf5ff, 0x3b3324, 1.05));
-        scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-        const sun = new THREE.DirectionalLight(0xfff5e6, 1.8);
+        scene.add(new THREE.HemisphereLight(0xeaf5ff, 0x24352d, .82));
+        scene.add(new THREE.AmbientLight(0xffffff, 0.27));
+        const sun = new THREE.DirectionalLight(0xfff5e6, 1.35);
         sun.position.set(2000, 4000, 2000); sun.castShadow = true;
         sun.shadow.mapSize.set(4096, 4096); scene.add(sun);
-        const fill = new THREE.DirectionalLight(0xcce0ff, 1.1);
+        const fill = new THREE.DirectionalLight(0xcce0ff, .72);
         fill.position.set(-2000, 1500, -1000); scene.add(fill);
-        const rim = new THREE.SpotLight(0x4a90e2, 800000);
+        const rim = new THREE.SpotLight(0x8dd9ff, 4500);
         rim.position.set(-1000, 1000, -2500); rim.lookAt(0, 500, 0); scene.add(rim);
+        const warmRim = new THREE.SpotLight(0xffc66d, 3200);
+        warmRim.position.set(2600,2200,-1600); warmRim.lookAt(0,650,0); scene.add(warmRim);
 
         // Materials
         const M = {
-            blk: new THREE.MeshStandardMaterial({color:0x4f5756, roughness:0.58, metalness:0.38}), // Photo-matched cast grey
-            blkDark: new THREE.MeshStandardMaterial({color:0x252b2b, roughness:0.68, metalness:0.22}),
-            stl: new THREE.MeshStandardMaterial({color:0x8b9391, roughness:0.42, metalness:0.62}), // Cast Steel Grey
+            blk: new THREE.MeshStandardMaterial({color:0x505b57, roughness:0.48, metalness:0.46}), // Photo-matched cast grey
+            blkDark: new THREE.MeshStandardMaterial({color:0x29312f, roughness:0.58, metalness:0.32}),
+            stl: new THREE.MeshStandardMaterial({color:0x77817e, roughness:0.36, metalness:0.68}), // Cast Steel Grey
             ss: new THREE.MeshStandardMaterial({color:0xd1d5db, roughness:0.2, metalness:0.9}), // Stainless Silver
             chr: new THREE.MeshStandardMaterial({color:0xf3f4f6, roughness:0.05, metalness:1.0}),
-            blu: new THREE.MeshStandardMaterial({color:0x2563eb, roughness:0.3, metalness:0.2}), // RAL 5015 Blue
+            blu: new THREE.MeshStandardMaterial({color:0x168fc2, roughness:0.28, metalness:0.32}), // industrial cooling blue
             brn: new THREE.MeshStandardMaterial({color:0x78350f, roughness:0.5, metalness:0.1}),
             red: new THREE.MeshStandardMaterial({color:0xdc2626, roughness:0.4, metalness:0.3}),
-            ylw: new THREE.MeshStandardMaterial({color:0xf59e0b, roughness:0.6, metalness:0.1}),
-            grn: new THREE.MeshStandardMaterial({color:0x166534, roughness:0.8, metalness:0.0}),
+            ylw: new THREE.MeshStandardMaterial({color:0xd89518, roughness:0.52, metalness:0.18}),
+            grn: new THREE.MeshStandardMaterial({color:0x174b3b, roughness:0.72, metalness:0.08}),
             ins: new THREE.MeshStandardMaterial({color:0xe2e8f0, roughness:0.9, metalness:0.0}),
             gls: new THREE.MeshStandardMaterial({color:0x94a3b8, roughness:0.1, metalness:0.1, transparent:true, opacity:0.6}),
             smoke: new THREE.MeshBasicMaterial({color:0xaaaaaa, transparent:true, opacity:0.4}),
@@ -1289,7 +1293,7 @@
             tagW: new THREE.MeshBasicMaterial({color:0xffffff}), // White tag
             chain: new THREE.MeshStandardMaterial({color:0x555555, roughness:0.5, metalness:0.8}),
             mesh: new THREE.MeshStandardMaterial({color:0x727b79, roughness:0.5, metalness:0.6, side:THREE.DoubleSide}),
-            filter: new THREE.MeshStandardMaterial({color:0x111719, roughness:0.35, metalness:0.55}),
+            filter: new THREE.MeshStandardMaterial({color:0x0b1112, roughness:0.27, metalness:0.65}),
             hose: new THREE.MeshStandardMaterial({color:0x171b1c, roughness:0.82, metalness:0.02}),
             frame: new THREE.MeshStandardMaterial({color:0x090d0d, roughness:0.45, metalness:0.6}),
             brass: new THREE.MeshStandardMaterial({color:0xa97832, roughness:0.34, metalness:0.75})
@@ -1299,6 +1303,28 @@
         function tube(pts, r, m) { const c=new THREE.CatmullRomCurve3(pts); return new THREE.Mesh(new THREE.TubeGeometry(c,32,r,12,false),m); }
         function box(w,h,d,m,x,y,z) { const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); mesh.position.set(x,y,z); return mesh; }
         function cyl(rt,rb,h,s,m,rx,ry,rz,x,y,z) { const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,s),m); if(rx)mesh.rotation.x=rx; if(ry)mesh.rotation.y=ry; if(rz)mesh.rotation.z=rz; mesh.position.set(x,y,z); return mesh; }
+        function roundedBox(w,h,d,r,m,x,y,z) {
+            const s=new THREE.Shape(); const hw=w/2,hh=h/2;
+            s.moveTo(-hw+r,-hh); s.lineTo(hw-r,-hh); s.quadraticCurveTo(hw,-hh,hw,-hh+r);
+            s.lineTo(hw,hh-r); s.quadraticCurveTo(hw,hh,hw-r,hh); s.lineTo(-hw+r,hh);
+            s.quadraticCurveTo(-hw,hh,-hw,hh-r); s.lineTo(-hw,-hh+r); s.quadraticCurveTo(-hw,-hh,-hw+r,-hh);
+            const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:r*.35,bevelThickness:r*.35,curveSegments:8});
+            g.center(); const mesh=new THREE.Mesh(g,m); mesh.position.set(x,y,z); return mesh;
+        }
+        function boltRing(group,cx,cy,cz,radius,count,axis='z') {
+            for(let i=0;i<count;i++){
+                const a=i/count*Math.PI*2; let x=cx,y=cy,z=cz;
+                if(axis==='z'){x+=Math.cos(a)*radius;y+=Math.sin(a)*radius;}
+                else {x+=Math.cos(a)*radius;z+=Math.sin(a)*radius;}
+                const b=cyl(9,9,18,8,M.chr,axis==='z'?Math.PI/2:0,0,0,x,y,z); group.add(b);
+            }
+        }
+        function makeLabel(text,bg='#f2b829',fg='#111',w=512,h=160){
+            const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+            x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle='#111';x.lineWidth=12;x.strokeRect(6,6,w-12,h-12);
+            x.fillStyle=fg;x.font='bold 52px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(text,w/2,h/2);
+            const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide});
+        }
 
         // ==========================================
         // ASSEMBLY
@@ -1308,7 +1334,7 @@
 
         function addPart(mesh, name, explodeOffset) {
             mesh.userData = { name: name, isInteractable: true, explodeOffset: explodeOffset };
-            mesh.castShadow = true; mesh.receiveShadow = true;
+            mesh.traverse(child=>{ if(child.isMesh){child.castShadow=true;child.receiveShadow=true;} });
             assembly.add(mesh);
             interactableObjects.push(mesh);
             originalPositions.set(mesh, mesh.position.clone());
@@ -1318,6 +1344,9 @@
         // 1. FLOOR & PLATFORM
         const floor = box(10000, 20, 10000, M.grn, 0, -10, 0);
         floor.receiveShadow = true; assembly.add(floor);
+        const contactMat=new THREE.ShadowMaterial({color:0x000000,opacity:.38});
+        const contact=new THREE.Mesh(new THREE.PlaneGeometry(4300,3100),contactMat);
+        contact.rotation.x=-Math.PI/2; contact.position.y=51; contact.receiveShadow=true; assembly.add(contact);
         
         const platform = box(3000, 50, 2000, M.ylw, 0, 25, 0);
         platform.receiveShadow = true; assembly.add(platform);
@@ -1335,7 +1364,7 @@
         const engGroup = new THREE.Group();
         
         // Main Block with vertical ribs simulation
-        const blockBase = box(1600, 820, 620, M.blk, 0, 590, 0);
+        const blockBase = roundedBox(1600, 820, 620, 35, M.blk, 0, 590, 0);
         engGroup.add(blockBase);
         
         // Add ribs to block side
@@ -1344,17 +1373,20 @@
         }
 
         // Cylinder Head (Detailed)
-        const headBase = box(1620, 250, 650, M.blkDark, 0, 1125, 0);
+        const headBase = roundedBox(1620, 250, 650, 28, M.blkDark, 0, 1125, 0);
         engGroup.add(headBase);
 
         // INDIVIDUAL VALVE COVERS (6 Separate Boxes with Clamps)
         for(let i=-650;i<=650;i+=260) {
-            const cover = box(220, 80, 320, M.stl, i, 1280, 0);
+            const cover = roundedBox(220, 92, 320, 24, M.stl, i, 1280, 0);
             engGroup.add(cover);
             // Center Clamp/Latch
             engGroup.add(box(40, 20, 330, M.blk, i, 1250, 0));
             // Injector protrusion
             engGroup.add(cyl(10,10,30,8,M.hpLine,0,0,0,i,1330,0));
+            // lid fastener and side retaining bolts
+            engGroup.add(cyl(16,16,18,10,M.chr,0,0,0,i,1338,0));
+            [-82,82].forEach(dx=>engGroup.add(cyl(7,7,10,8,M.chr,Math.PI/2,0,0,i+dx,1280,164)));
         }
 
         // Intake plenum visible along the upper side of the photographed engine
@@ -1365,11 +1397,19 @@
         }
 
         // Oil Pan (Ribbed bottom)
-        const pan = box(1500, 200, 580, M.blk, 0, 120, 0);
+        const pan = roundedBox(1500, 200, 580, 24, M.blkDark, 0, 120, 0);
         engGroup.add(pan);
         for(let i=-700; i<=700; i+=80) {
             engGroup.add(box(10, 180, 680, M.blkDark, i, 100, 0));
         }
+
+        // OEM-style nameplate and cast access covers on the visible service side
+        const nameplate=new THREE.Mesh(new THREE.PlaneGeometry(300,105),makeLabel('DIESEL ENGINE','#d9d5c7','#17201d',512,180));
+        nameplate.position.set(320,720,316); engGroup.add(nameplate);
+        [-560,-280,0,280,560].forEach(x=>{
+            const hatch=roundedBox(210,160,18,18,M.blkDark,x,360,320);engGroup.add(hatch);
+            boltRing(engGroup,x,360,333,78,6,'z');
+        });
 
         // Flywheel Housing
         engGroup.add(cyl(500, 500, 300, 32, M.stl, Math.PI/2, 0, 0, -800, 550, 0));
@@ -1416,6 +1456,8 @@
             serviceGroup.add(cyl(48,48,12,24,M.ss,0,0,0,x,445,430));
             // embossed-looking rings
             serviceGroup.add(cyl(63,63,7,32,M.ss,0,0,0,x,625,430));
+            // thin identification band around each service canister
+            serviceGroup.add(cyl(64,64,18,32,new THREE.MeshStandardMaterial({color:idx%2?0xc8c8bd:0x353c3c,roughness:.35,metalness:.45}),0,0,0,x,548,430));
         });
         // two upper fuel filters seen in the reference photographs
         [360,520].forEach(x=>{
@@ -1447,6 +1489,7 @@
         const snail = new THREE.Mesh(new THREE.TorusGeometry(185,72,20,48,Math.PI*1.72),M.stl);
         snail.position.set(690,1100,455); snail.rotation.x=Math.PI/2; turboGroup.add(snail);
         turboGroup.add(cyl(64,64,220,28,M.ss,Math.PI/2,0,0,845,1100,455));
+        boltRing(turboGroup,690,1100,512,136,10,'z');
         
         // Exhaust outlet pipe going up
         const exPipePts = [new THREE.Vector3(600, 1100, 400), new THREE.Vector3(600, 1400, 400), new THREE.Vector3(0, 1400, 0)];
@@ -1488,6 +1531,10 @@
             }
         });
 
+        // rubber expansion joint and stainless retaining rings
+        pipeGroup.add(cyl(92,92,145,32,M.hose,0,0,0,1200,345,800));
+        [275,415].forEach(y=>pipeGroup.add(cyl(105,105,18,32,M.ss,0,0,0,1200,y,800)));
+
         // Butterfly Valves (Black handles)
         pipeGroup.add(box(20, 120, 20, M.blk, 1200, 600, 880)); // Handle
         pipeGroup.add(cyl(10,10,100,8,M.blk,Math.PI/2,0,0, 1200, 600, 800)); // Shaft
@@ -1509,6 +1556,8 @@
         guardGroup.add(tag);
         guardGroup.add(box(170, 40, 6, M.tagY, -200, 1030, 400));
         guardGroup.add(box(170, 60, 6, new THREE.MeshBasicMaterial({color:0xef4444}), -200, 970, 400));
+        const caution=new THREE.Mesh(new THREE.PlaneGeometry(255,95),makeLabel('CAUTION - HOT','#f4be27','#19130a'));
+        caution.position.set(-200,1085,407); guardGroup.add(caution);
         
         // Chain
         guardGroup.add(tube([new THREE.Vector3(-250, 1100, 380), new THREE.Vector3(-220, 1050, 395), new THREE.Vector3(-200, 1000, 400)], 3, M.chain));
@@ -1517,9 +1566,10 @@
 
         // 8. ELECTRICAL JUNCTION BOX
         const jboxGroup = new THREE.Group();
-        jboxGroup.add(box(200, 300, 150, new THREE.MeshStandardMaterial({color:0xf5f5dc}), 0, 150, 400));
+        jboxGroup.add(roundedBox(200, 300, 150, 18, new THREE.MeshStandardMaterial({color:0xd8d7c8,roughness:.38,metalness:.38}), 0, 150, 400));
         jboxGroup.add(cyl(10,10,20,8,M.blk,0,0,0, 0, 310, 400)); // Knob
-        jboxGroup.add(box(180, 280, 5, M.blk, 0, 150, 476)); // Door seam
+        const door=roundedBox(176,272,7,12,new THREE.MeshStandardMaterial({color:0xe4e2d4,roughness:.42,metalness:.28}),0,150,478);jboxGroup.add(door);
+        jboxGroup.add(cyl(13,13,25,10,M.blk,Math.PI/2,0,0,55,150,488));
         
         jboxGroup.position.set(-200, 0, 0);
         addPart(jboxGroup, 'junction_box', new THREE.Vector3(-200, -200, 400));
